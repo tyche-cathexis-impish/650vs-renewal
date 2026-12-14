@@ -1,5 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navbar from '../components/Navbar'
+
+export const metadata: Metadata = {
+  title: 'キャンセルポリシー',
+  description: 'ロッコービデオサービスのキャンセルポリシー。映像制作・撮影のご契約をキャンセル・変更される場合の時期ごとのキャンセル料について定めています。',
+  alternates: {
+    canonical: 'https://650vs.com/cancellation-policy',
+  },
+  openGraph: {
+    url: 'https://650vs.com/cancellation-policy',
+    title: 'キャンセルポリシー | ロッコービデオサービス',
+    description: 'ロッコービデオサービスのご契約のキャンセル・変更について。',
+  },
+}
 
 export default function CancellationPolicy() {
   return (

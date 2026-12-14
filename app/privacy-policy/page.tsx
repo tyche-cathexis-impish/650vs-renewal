@@ -1,5 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navbar from '../components/Navbar'
+
+export const metadata: Metadata = {
+  title: 'プライバシーポリシー',
+  description: 'ロッコービデオサービスのプライバシーポリシー（個人情報保護方針）。お客様の個人情報の収集・利用目的・管理方法について定めています。',
+  alternates: {
+    canonical: 'https://650vs.com/privacy-policy',
+  },
+  openGraph: {
+    url: 'https://650vs.com/privacy-policy',
+    title: 'プライバシーポリシー | ロッコービデオサービス',
+    description: 'ロッコービデオサービスの個人情報の取り扱いについて。',
+  },
+}
 
 export default function PrivacyPolicy() {
   return (

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import Navbar from '../../components/Navbar'
@@ -19,6 +20,50 @@ interface BlogPostPageProps {
   params: Promise<{
     slug: string
   }>
+}
+
+// 記事ごとのタイトル・説明文・canonical（正規URL）・SNS用画像を設定する
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const post = await getPostById(slug)
+  if (!post) {
+    return {}
+  }
+
+  const url = `https://650vs.com/blog/${slug}`
+  // 本文からHTMLタグと余分な空白を取り除き、先頭120文字を説明文にする
+  const plainText = post.content
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const description = plainText.length > 120 ? plainText.substring(0, 120) + '…' : plainText
+  const image = post.eyecatch?.url || '/blog_hero.jpg'
+
+  return {
+    title: post.title,
+    description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      type: 'article',
+      url,
+      title: post.title,
+      description,
+      siteName: 'ロッコービデオサービス',
+      locale: 'ja_JP',
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description,
+      images: [image],
+    },
+  }
 }
 
 export default async function BlogPost({ params }: BlogPostPageProps) {
