@@ -65,6 +65,10 @@ export const metadata: Metadata = {
   other: {
     'format-detection': 'telephone=no',
   },
+  // Google Search Console の所有権確認用（HTMLタグ方式）。確認後も削除しないこと
+  verification: {
+    google: 'U9JPVvIKcVKcnqdT7GgSZWNOGyS6AAfOArBXfYRH5OA',
+  },
 };
 
 export default function RootLayout({
