@@ -4,26 +4,41 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "../components/Navbar";
 import Breadcrumbs from "../components/Breadcrumbs";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+// Cloudflare Turnstile（ロボット判定）のサイトキー（公開用の値。秘密情報ではない）
+// ウィジェット名「650vs お問い合わせ」（ホスト名: 650vs.com, 650vs-renewal.pages.dev）
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGvBmyKDGU8cS0RU";
 
 declare global {
   interface Window {
-    emailjs: {
-      init: (publicKey: string) => void;
-      send: (
-        serviceId: string,
-        templateId: string,
-        templateParams: Record<string, unknown>
-      ) => Promise<unknown>;
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+          language?: string;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
     };
   }
 }
 
-// Metadataはクライアントコンポーネントでは使用できないため削除
+// Metadataはクライアントコンポーネントでは使用できないため、contact/layout.tsx で設定
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+  // ページを開いた時刻（早すぎる送信をロボットとして判定するため）
+  const startedAtRef = useRef<number>(Date.now());
   const [submitData, setSubmitData] = useState<{
     name: string;
     email: string;
@@ -36,26 +51,61 @@ export default function Contact() {
   } | null>(null);
 
   useEffect(() => {
-    // EmailJS CDNを動的に読み込み
-    const script = document.createElement("script");
-    script.src =
-      "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
-    script.onload = () => {
-      if (window.emailjs) {
-        window.emailjs.init("JNPTEfbn-dArUcevm");
+    startedAtRef.current = Date.now();
+
+    // Turnstile のウィジェットを表示する
+    const renderWidget = () => {
+      if (!window.turnstile || !turnstileRef.current || widgetIdRef.current) {
+        return;
       }
+      widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        language: "ja",
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
     };
-    document.head.appendChild(script);
+
+    // Turnstile のスクリプトを読み込む（他のページから移動してきた場合は読み込み済み）
+    const SCRIPT_ID = "cf-turnstile-script";
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      let script = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement("script");
+        script.id = SCRIPT_ID;
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", renderWidget);
+    }
 
     return () => {
-      document.head.removeChild(script);
+      document
+        .getElementById(SCRIPT_ID)
+        ?.removeEventListener("load", renderWidget);
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+      }
+      widgetIdRef.current = null;
     };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
     setSubmitMessage("");
+
+    // ロボット判定がまだ終わっていない場合
+    if (!turnstileToken) {
+      setSubmitMessage("captcha");
+      return;
+    }
+
+    setIsSubmitting(true);
 
     const form = e.currentTarget;
     const formData = new FormData(form);
@@ -71,32 +121,47 @@ export default function Contact() {
     };
 
     try {
-      // 自分宛てメール送信
-      await window.emailjs.send(
-        "service_uuz9e5e",
-        "template_ixcmwdn",
-        templateParams
-      );
+      // サーバー側（functions/api/contact.ts）でチェックしてからメール送信
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...templateParams,
+          website: formData.get("website")?.toString() || "", // ハニーポット
+          startedAt: startedAtRef.current,
+          turnstileToken,
+        }),
+      });
+      const result = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
 
-      // お客様宛て自動返信メール送信
-      await window.emailjs.send(
-        "service_uuz9e5e",
-        "template_azdpbmd",
-        templateParams
-      );
+      if (res.ok && result.ok) {
+        setSubmitMessage("success");
+        setSubmitData(templateParams);
 
-      setSubmitMessage("success");
-      setSubmitData(templateParams);
-
-      // フォームリセット（安全にチェック）
-      if (form && typeof form.reset === "function") {
-        form.reset();
+        // フォームリセット（安全にチェック）
+        if (form && typeof form.reset === "function") {
+          form.reset();
+        }
+      } else if (result.error === "rate_limited") {
+        setSubmitMessage("rate_limited");
+      } else if (result.error === "captcha") {
+        setSubmitMessage("captcha");
+      } else {
+        setSubmitMessage("error");
       }
     } catch (error) {
       setSubmitMessage("error");
       console.error("送信エラー:", error);
     } finally {
       setIsSubmitting(false);
+      // Turnstile の判定結果は1回しか使えないため、次の送信に備えてリセット
+      setTurnstileToken("");
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+      }
     }
   };
 
@@ -393,6 +458,34 @@ export default function Contact() {
                   />
                 </div>
 
+                {/* ハニーポット（ロボット用の罠）：人には見えない入力欄。入力があればロボットとみなす */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "-10000px",
+                    top: "auto",
+                    width: "1px",
+                    height: "1px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <label htmlFor="website">Website</label>
+                  <input
+                    type="text"
+                    id="website"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    defaultValue=""
+                  />
+                </div>
+
+                {/* Cloudflare Turnstile（ロボット判定） */}
+                <div className="flex justify-center">
+                  <div ref={turnstileRef} />
+                </div>
+
                 {/* 送信ボタン */}
                 <div className="text-center">
                   <button
@@ -449,6 +542,30 @@ export default function Contact() {
                   <h3 className="font-bold mb-2">送信エラー</h3>
                   <p>
                     申し訳ございませんが、送信に失敗しました。しばらく時間をおいて再度お試しください。
+                  </p>
+                </div>
+              )}
+
+              {submitMessage === "captcha" && (
+                <div className="mt-4 p-4 rounded-md text-center bg-red-100 text-red-800">
+                  <h3 className="font-bold mb-2">確認が完了していません</h3>
+                  <p>
+                    送信ボタンの上にある確認（ロボットでないことの確認）が完了してから、もう一度送信してください。
+                  </p>
+                </div>
+              )}
+
+              {submitMessage === "rate_limited" && (
+                <div className="mt-4 p-4 rounded-md text-center bg-yellow-50 text-yellow-900">
+                  <h3 className="font-bold mb-2">送信回数の上限に達しました</h3>
+                  <p>
+                    迷惑メール対策のため、短期間に送信できる回数を制限しております。
+                    <br />
+                    お急ぎの場合は、お手数ですが
+                    <a href="#line-contact" className="underline font-semibold">
+                      LINE
+                    </a>
+                    からお問い合わせください。
                   </p>
                 </div>
               )}
