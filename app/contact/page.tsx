@@ -39,6 +39,8 @@ export default function Contact() {
   const widgetIdRef = useRef<string | null>(null);
   // ページを開いた時刻（早すぎる送信をロボットとして判定するため）
   const startedAtRef = useRef<number>(Date.now());
+  // 送信完了メッセージ（表示されたらこの位置まで画面をスクロールする）
+  const successRef = useRef<HTMLDivElement>(null);
   const [submitData, setSubmitData] = useState<{
     name: string;
     email: string;
@@ -95,6 +97,13 @@ export default function Contact() {
     };
   }, []);
 
+  // 送信完了メッセージが表示されたら、その位置まで画面をスクロールする
+  useEffect(() => {
+    if (submitMessage === "success") {
+      successRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [submitMessage]);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitMessage("");
@@ -138,13 +147,19 @@ export default function Contact() {
       };
 
       if (res.ok && result.ok) {
-        setSubmitMessage("success");
-        setSubmitData(templateParams);
-
         // フォームリセット（安全にチェック）
         if (form && typeof form.reset === "function") {
           form.reset();
         }
+
+        // 送信完了後はフォームを非表示にするため、Turnstile のウィジェットも片付ける
+        if (widgetIdRef.current && window.turnstile) {
+          window.turnstile.remove(widgetIdRef.current);
+        }
+        widgetIdRef.current = null;
+
+        setSubmitMessage("success");
+        setSubmitData(templateParams);
       } else if (result.error === "rate_limited") {
         setSubmitMessage("rate_limited");
       } else if (result.error === "captcha") {
@@ -263,7 +278,8 @@ export default function Contact() {
               </p>
             </div>
             <div className="bg-white rounded-lg shadow-sm p-8">
-              {/* EmailJS フォーム */}
+              {/* お問い合わせフォーム（送信完了後は非表示にして、二重送信や「届いていない？」という不安を防ぐ） */}
+              {submitMessage !== "success" && (
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* メールアドレス */}
                 <div>
@@ -497,11 +513,15 @@ export default function Contact() {
                   </button>
                 </div>
               </form>
+              )}
 
               {/* 送信結果メッセージ */}
               {submitMessage === "success" && submitData && (
-                <div className="mt-4 p-4 rounded-md text-center bg-gray-100 text-gray-800">
-                  <h3 className="font-bold mb-2">送信完了</h3>
+                <div
+                  ref={successRef}
+                  className="scroll-mt-24 p-4 rounded-md text-center bg-gray-100 text-gray-800"
+                >
+                  <h3 className="text-xl font-bold mb-2">送信完了</h3>
                   <p className="mb-4">
                     お問い合わせありがとうございます。以下の内容で承りました。
                   </p>
@@ -530,10 +550,21 @@ export default function Contact() {
                     <p>
                       <strong>お問い合わせ内容:</strong>
                       <br />
-                      {submitData.message}
+                      <span className="whitespace-pre-wrap">{submitData.message}</span>
                     </p>
                   </div>
                   <p className="mt-4">確認メールをお送りしました。</p>
+                  <p className="mt-1 text-sm text-gray-600">
+                    確認メールが届かない場合は、迷惑メールフォルダもご確認ください。
+                  </p>
+                  <div className="mt-6">
+                    <Link
+                      href="/"
+                      className="text-gray-800 font-semibold hover:text-blue-600 transition duration-300"
+                    >
+                      トップページへ戻る
+                    </Link>
+                  </div>
                 </div>
               )}
 
