@@ -20,7 +20,7 @@ export default function Navbar() {
           </div>
 
           {/* デスクトップメニュー */}
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <div className="ml-10 flex items-baseline space-x-8">
               <Link
                 href="/"
@@ -56,7 +56,7 @@ export default function Navbar() {
           </div>
 
           {/* モバイルメニューボタン */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="text-gray-900 hover:text-gray-600 focus:outline-none focus:text-gray-600"
@@ -83,7 +83,7 @@ export default function Navbar() {
 
         {/* モバイルメニュー */}
         {isOpen && (
-          <div className="md:hidden" id="mobile-menu" role="navigation" aria-label="モバイルナビゲーション">
+          <div className="lg:hidden" id="mobile-menu" role="navigation" aria-label="モバイルナビゲーション">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t border-gray-100 bg-white">
               <Link
                 href="/"
