@@ -60,9 +60,9 @@ export default function About() {
         <div className="absolute inset-0 flex items-center py-16 md:py-32 justify-center px-8 md:px-16">
           <div className="text-white text-center">
             <div className="mb-1"></div>
-            <h3 className="text-xl md:text-5xl font-bold mb-0 leading-tight drop-shadow-md">
+            <h1 className="text-xl md:text-5xl font-bold mb-0 leading-tight drop-shadow-md">
               About ロッコービデオサービス
-            </h3>
+            </h1>
           </div>
         </div>
       </div>
