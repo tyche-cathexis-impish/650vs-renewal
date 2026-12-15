@@ -66,6 +66,9 @@ export default function PrivacyPolicy() {
                   <li>映像制作サービスの提供過程での情報収集</li>
                   <li>Cookieやその他の技術を使用した自動収集</li>
                 </ul>
+                <p className="text-gray-600 leading-relaxed mt-4">
+                  お問い合わせフォームでは、迷惑メールや不正な送信を防ぐため、送信時のIPアドレスを利用します。IPアドレスは元に戻せない形に変換したうえで一時的に記録し、48時間後に自動的に削除します。また、ロボットによる自動送信を見分けるため、Cloudflare社のサービス（Cloudflare Turnstile）を利用しています。
+                </p>
               </div>
 
               <div className="mb-8">
@@ -140,6 +143,7 @@ export default function PrivacyPolicy() {
               <div className="mb-8 text-gray-600">
                 <p>2022年1月25日制定</p>
                 <p>2025年1月改定</p>
+                <p>2026年12月改定</p>
               </div>
 
             </div>
