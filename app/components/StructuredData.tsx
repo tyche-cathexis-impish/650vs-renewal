@@ -30,11 +30,6 @@ export default function StructuredData({ type }: StructuredDataProps) {
             addressRegion: '茨城県',
             addressLocality: '鹿嶋市'
           },
-          founder: {
-            '@type': 'Person',
-            name: '田村秀昭',
-            jobTitle: '代表・ディレクター'
-          },
           foundingDate: '2021-10',
           sameAs: [
             'https://tamulamail.wixsite.com/tamulapastwork-jp'

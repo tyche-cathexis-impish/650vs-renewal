@@ -14,12 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 1.0,
     },
-    {
-      url: `${baseUrl}/about/`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly' as const,
-      priority: 0.8,
-    },
+    // /about/ は noindex（検索に出さない設定）のため、サイトマップには載せない
     {
       url: `${baseUrl}/services/`,
       lastModified: new Date(),
