@@ -203,14 +203,16 @@ export default function Services() {
         {/* 見積、問い合わせセクション */}
         <section className="bg-white mb-0 pb-0 md:pb-0">
           <div className="grid md:grid-cols-2 gap-0 items-stretch">
-            {/* 左側：画像 */}
-            <div className="relative">
+            {/* 左側：画像（PCでは枠いっぱいに広げ、下端を残して上側を少し切る。白いすき間やはみ出しを防ぐ） */}
+            <div className="relative md:overflow-hidden">
+              {/* PCで最低限の高さ（写真の約92%）を確保するための空の枠 */}
+              <div aria-hidden="true" className="hidden md:block md:pt-[61.33%]" />
               <Image
                 src="/shoot_concert.jpg"
                 alt="Our Location"
                 width={600}
                 height={400}
-                className="w-full h-auto object-cover"
+                className="w-full h-auto object-cover md:absolute md:inset-0 md:h-full md:object-bottom"
                 quality={85}
               />
             </div>
@@ -249,7 +251,7 @@ export default function Services() {
         </section>
 
         {/* Video Portfolio - Grid Style */}
-        <section className="pt-16 pb-16 bg-primary -mt-8 md:-mt-8">
+        <section className="pt-16 pb-16 bg-primary -mt-8 md:mt-0">
           <div className="px-0">
             <div className="text-center mb-16 px-6">
               <h2 className="text-3xl text-gray-900 font-bold mb-4">
