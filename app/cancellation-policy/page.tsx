@@ -252,7 +252,7 @@ export default function CancellationPolicy() {
               </Link>
             </div>
             <p className="text-gray-400">
-              © 2022 ロッコービデオサービス All rights reserved.
+              © 2022–{new Date().getFullYear()} ロッコービデオサービス All rights reserved.
             </p>
           </div>
         </div>

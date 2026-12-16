@@ -714,8 +714,9 @@ export default function Contact() {
                 キャンセルポリシー
               </Link>
             </div>
-            <p className="text-gray-400">
-              © 2022 ロッコービデオサービス All rights reserved.
+            {/* 年は組み立て時とブラウザーで食い違うことがある（年末年始など）ため警告を抑える */}
+            <p className="text-gray-400" suppressHydrationWarning>
+              © 2022–{new Date().getFullYear()} ロッコービデオサービス All rights reserved.
             </p>
           </div>
         </div>
