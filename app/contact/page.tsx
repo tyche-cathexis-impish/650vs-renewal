@@ -51,6 +51,8 @@ export default function Contact() {
     deadline: string;
     message: string;
   } | null>(null);
+  // お客様宛ての自動返信（確認メール）が送れたか。false のときだけ完了画面の文言を変える
+  const [autoReplySent, setAutoReplySent] = useState<boolean | null>(null);
 
   useEffect(() => {
     startedAtRef.current = Date.now();
@@ -144,6 +146,7 @@ export default function Contact() {
       const result = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
+        autoReplySent?: boolean;
       };
 
       if (res.ok && result.ok) {
@@ -160,6 +163,7 @@ export default function Contact() {
 
         setSubmitMessage("success");
         setSubmitData(templateParams);
+        setAutoReplySent(result.autoReplySent !== false);
       } else if (result.error === "rate_limited") {
         setSubmitMessage("rate_limited");
       } else if (result.error === "captcha") {
@@ -553,10 +557,31 @@ export default function Contact() {
                       <span className="whitespace-pre-wrap">{submitData.message}</span>
                     </p>
                   </div>
-                  <p className="mt-4">確認メールをお送りしました。</p>
-                  <p className="mt-1 text-sm text-gray-600">
-                    確認メールが届かない場合は、迷惑メールフォルダもご確認ください。
-                  </p>
+                  {autoReplySent === false ? (
+                    <div className="mt-4">
+                      <p>
+                        お問い合わせは、当方に届いております。
+                        <br />
+                        ただし、お客様宛ての確認メールを送信できませんでした。
+                        <br />
+                        内容を確認のうえ、担当者よりご連絡いたします。
+                      </p>
+                      <p className="mt-2 text-sm text-gray-600">
+                        上に表示されたメールアドレスに誤りがある場合は、お手数ですが
+                        <a href="#line-contact" className="underline font-semibold">
+                          LINE
+                        </a>
+                        からご連絡ください。
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="mt-4">確認メールをお送りしました。</p>
+                      <p className="mt-1 text-sm text-gray-600">
+                        確認メールが届かない場合は、迷惑メールフォルダもご確認ください。
+                      </p>
+                    </>
+                  )}
                   <div className="mt-6">
                     <Link
                       href="/"
