@@ -45,3 +45,6 @@ next-env.d.ts
 /OldDesign
 /src
 vs-analytics-471503-04ac763e26fa.json 
+
+# Claude Code local settings (personal, do not commit)
+.claude/settings.local.json
