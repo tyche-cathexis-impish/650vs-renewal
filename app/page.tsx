@@ -5,9 +5,9 @@ import Navbar from "./components/Navbar";
 import StructuredData from "./components/StructuredData";
 
 export const metadata: Metadata = {
-  title: "ロッコービデオサービス",
+  title: "茨城県・千葉県の映像制作・動画撮影 | ロッコービデオサービス",
   description:
-    "茨城県鹿行地域を拠点とする映像制作・撮影・編集のプロフェッショナル。企画から撮影、編集、音響まで一貫してサポート。20年の経験と実績で、質の高い映像制作をお届けします。",
+    "茨城県・千葉県全域に対応する映像制作サービスです。企業PR動画、自治体・官公庁の映像、イベント・発表会の撮影を、企画から編集まで一貫してサポート。東京など関東近県もご相談ください。",
 };
 
 export default function Home() {
@@ -204,9 +204,12 @@ export default function Home() {
                   </span>
                 </div>
 
-                <div className="text-3xl md:text-4xl font-bold text-gray-750 mb-8 leading-tight">
-                  茨城県鹿行（ろっこう）地域を拠点に茨城県、千葉県で活動しています
+                <div className="text-3xl md:text-4xl font-bold text-gray-750 mb-4 leading-tight">
+                  茨城県鹿嶋市を拠点に、茨城県・千葉県全域で活動しています
                 </div>
+                <p className="text-base md:text-lg text-gray-750 mb-8 leading-relaxed">
+                  鹿行（ろっこう）・県東地区をはじめ、県央・県南・県西・県北、千葉県全域に伺います。東京など関東近県もご相談ください。
+                </p>
 
                 <Link
                   href="/contact"

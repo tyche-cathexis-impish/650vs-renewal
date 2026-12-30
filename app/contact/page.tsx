@@ -702,7 +702,7 @@ export default function Contact() {
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
                   A.
-                  はい、全国どこでも対応可能です。交通費・宿泊費は別途ご負担いただきますが、関東近県でしたら追加費用を抑えてご提供できます。
+                  はい、遠方でも承ります。まずはお気軽にご相談ください。
                 </p>
               </div>
 

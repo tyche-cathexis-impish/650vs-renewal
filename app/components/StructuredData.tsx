@@ -15,7 +15,7 @@ export default function StructuredData({ type }: StructuredDataProps) {
           '@context': 'https://schema.org',
           name: 'ロッコービデオサービス',
           alternateName: '650vs',
-          description: '茨城県鹿行地域を拠点とする映像制作・撮影・編集のプロフェッショナル。企画から撮影、編集、音響まで一貫してサポート。',
+          description: '茨城県・千葉県全域に対応する映像制作サービスです。企業PR動画、自治体・官公庁の映像、イベント・発表会の撮影を、企画から編集まで一貫してサポート。東京など関東近県もご相談ください。',
           url: baseUrl,
           logo: `${baseUrl}/logo.png`,
           image: `${baseUrl}/og-image.jpg`,
@@ -30,6 +30,10 @@ export default function StructuredData({ type }: StructuredDataProps) {
             addressRegion: '茨城県',
             addressLocality: '鹿嶋市'
           },
+          areaServed: [
+            { '@type': 'AdministrativeArea', name: '茨城県' },
+            { '@type': 'AdministrativeArea', name: '千葉県' }
+          ],
           foundingDate: '2021-10',
           sameAs: [
             'https://tamulamail.wixsite.com/tamulapastwork-jp'
@@ -56,25 +60,19 @@ export default function StructuredData({ type }: StructuredDataProps) {
           '@type': 'LocalBusiness',
           '@context': 'https://schema.org',
           name: 'ロッコービデオサービス',
-          description: '茨城県鹿行地域を拠点とする映像制作・撮影・編集のプロフェッショナル',
+          description: '茨城県・千葉県全域に対応する映像制作サービスです。企業PR動画、自治体・官公庁の映像、イベント・発表会の撮影を、企画から編集まで一貫してサポート。東京など関東近県もご相談ください。',
           url: baseUrl,
-          telephone: '+81-XXX-XXXX-XXXX', // 実際の電話番号に置き換え
           address: {
             '@type': 'PostalAddress',
             addressCountry: 'JP',
             addressRegion: '茨城県',
             addressLocality: '鹿嶋市'
           },
-          geo: {
-            '@type': 'GeoCoordinates',
-            latitude: 35.9667, // 鹿嶋市の緯度
-            longitude: 140.6333 // 鹿嶋市の経度
-          },
           openingHours: 'Mo-Fr 09:00-18:00',
-          serviceArea: {
-            '@type': 'Place',
-            name: '茨城県、千葉県'
-          },
+          areaServed: [
+            { '@type': 'AdministrativeArea', name: '茨城県' },
+            { '@type': 'AdministrativeArea', name: '千葉県' }
+          ],
           priceRange: '$$',
           image: `${baseUrl}/og-image.jpg`,
           hasOfferCatalog: {

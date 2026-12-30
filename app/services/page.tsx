@@ -5,9 +5,9 @@ import Breadcrumbs from "../components/Breadcrumbs";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "サービス・制作実績",
+  title: "企業PR動画・イベント撮影の料金と制作実績",
   description:
-    "ロッコービデオサービスの映像制作サービス。企業PR動画、イベント撮影、編集、音響まで一貫対応。撮影のみ・編集のみのご依頼も承ります。茨城県・千葉県で20年の実績。",
+    "企業PR動画、自治体・官公庁の映像、イベント・発表会の撮影と編集の料金目安と制作実績。茨城県・千葉県全域に対応。映像制作歴20年以上。",
   keywords: [
     "映像制作サービス",
     "企業PR動画",
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     "プロフェッショナル",
   ],
   openGraph: {
-    title: "サービス・制作実績 | ロッコービデオサービス",
+    title: "企業PR動画・イベント撮影の料金と制作実績 | ロッコービデオサービス",
     description:
-      "企業PR動画、イベント撮影、編集、音響まで一貫対応。撮影のみ・編集のみのご依頼も承ります。20年の実績で質の高い映像制作をお届け。",
+      "企業PR動画、自治体・官公庁の映像、イベント・発表会の撮影と編集の料金目安と制作実績。茨城県・千葉県全域に対応。映像制作歴20年以上。",
     images: [
       {
         url: "/services_hero.jpg",
@@ -107,6 +107,8 @@ export default function Services() {
                   詳細はお気軽にお問い合わせください。
                 </div>
                 <div className="text-sm md:text-lg text-gray-750 leading-relaxed">
+                  茨城県・千葉県全域に対応します
+                  <br />
                   ＊価格は全て税込みです
                 </div>
               </div>
