@@ -698,7 +698,7 @@ export default function Contact() {
 
               <div className="bg-gray-50 rounded-lg p-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-3">
-                  Q. 県外での撮影も可能ですか？
+                  Q. 茨城県・千葉県以外からの依頼も受け付けていますか？
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
                   A.
